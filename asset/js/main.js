@@ -1,6 +1,9 @@
+
 var buttons = document.querySelectorAll('.calc-btn');
 var display = document.getElementById('display');
+
 var expression = "";
+
 buttons.forEach(function (button) {
 
     button.addEventListener('click', function () {
@@ -9,8 +12,10 @@ buttons.forEach(function (button) {
 
         // Clear button
         if (a == "AC") {
+
             expression = "";
             display.value = "0";
+
             return;
         }
 
@@ -23,11 +28,21 @@ buttons.forEach(function (button) {
         }
 
         // Operator buttons
-        else if (a == "+" || a == "−" || a == "×" || a == "÷") {
+        else if (
+            a == "+" ||
+            a == "−" ||
+            a == "×" ||
+            a == "÷"
+        ) {
 
             if (a == "−") a = "-";
             if (a == "×") a = "*";
             if (a == "÷") a = "/";
+
+            // Prevent multiple operators
+            if (/[+\-*/]$/.test(expression)) {
+                return;
+            }
 
             expression += a;
             display.value = expression;
@@ -38,15 +53,28 @@ buttons.forEach(function (button) {
         else if (a == "=") {
 
             try {
+
+                if (expression == "" || /[+\-*/.]$/.test(expression)) {
+                    throw new Error("Invalid Expression");
+                }
+
                 var result = eval(expression);
 
+                if (!isFinite(result)) {
+                    throw new Error("Invalid Result");
+                }
+
                 display.value = result;
+
                 expression = result.toString();
 
             }
+
             catch (error) {
+
                 display.value = "Error";
                 expression = "";
+
             }
 
         }
